@@ -1,0 +1,87 @@
+# Builds Homebrew bottles for crow-cli whenever its formula changes, so
+# `brew install` pours a prebuilt package instead of compiling the PTY
+# daemon (which needs Xcode Command Line Tools).
+name: bottles
+
+on:
+  push:
+    branches: [main]
+    paths: ["Formula/crow-cli.rb"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bottles
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # the publish job's own commit (bottle block) must not rebuild
+    if: "!contains(github.event.head_commit.message, '[bottles]')"
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use this checkout as the tap
+        run: |
+          TAP="$(brew --repository)/Library/Taps/startedourmission/homebrew-tap"
+          mkdir -p "$(dirname "$TAP")"
+          rm -rf "$TAP"
+          cp -R "$GITHUB_WORKSPACE" "$TAP"
+          VERSION=$(sed -n 's#.*/v\([0-9][0-9.]*\)\.tar\.gz".*#\1#p' Formula/crow-cli.rb)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - name: Build, test, bottle
+        env:
+          HOMEBREW_NO_INSTALL_FROM_API: "1"
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          brew install --build-bottle startedourmission/tap/crow-cli
+          brew test startedourmission/tap/crow-cli
+          brew bottle --json \
+            --root-url "https://github.com/${{ github.repository }}/releases/download/crow-cli-$VERSION" \
+            startedourmission/tap/crow-cli
+          # brew names the file crow-cli--V.tag…; the download URL has one dash
+          for f in crow-cli--*.bottle.tar.gz; do mv "$f" "${f/--/-}"; done
+          ls -l crow-cli-*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bottle-${{ matrix.os }}
+          path: crow-cli-*.bottle.*
+
+  publish:
+    needs: build
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: bottles
+          merge-multiple: true
+      - name: Upload bottles and write the bottle block
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HOMEBREW_NO_INSTALL_FROM_API: "1"
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          VERSION=$(sed -n 's#.*/v\([0-9][0-9.]*\)\.tar\.gz".*#\1#p' Formula/crow-cli.rb)
+          TAG="crow-cli-$VERSION"
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "crow-cli $VERSION bottles" \
+              --notes "Prebuilt Homebrew bottles for crow-cli $VERSION."
+          gh release upload "$TAG" bottles/*.bottle.tar.gz --clobber
+          TAP="$(brew --repository)/Library/Taps/startedourmission/homebrew-tap"
+          mkdir -p "$(dirname "$TAP")"
+          rm -rf "$TAP"
+          cp -R "$GITHUB_WORKSPACE" "$TAP"
+          brew bottle --merge --write --no-commit bottles/*.json
+          cp "$TAP/Formula/crow-cli.rb" Formula/crow-cli.rb
+          git diff
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "crow-cli $VERSION: bottles [bottles]"
+          git push

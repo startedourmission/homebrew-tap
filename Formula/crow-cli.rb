@@ -1,19 +1,24 @@
 class CrowCli < Formula
   desc "Reverse agents and persistent tmux-like terminal sessions"
   homepage "https://github.com/startedourmission/crow-cli"
-  url "https://github.com/startedourmission/crow-cli/archive/refs/tags/v0.6.0.tar.gz"
-  sha256 "3b2b37130659301208f85cc1100d05ec197da21bcabaa0a2d28b4501d2a0ca04"
+  url "https://github.com/startedourmission/crow-cli/archive/refs/tags/v0.6.1.tar.gz"
+  sha256 "e52baba65479e4b13509a3c58a92520085f7364aa57e0c6c753eec92409b8e85"
   license "MIT"
   head "https://github.com/startedourmission/crow-cli.git", branch: "main"
 
-  uses_from_macos "python"
+  # Homebrew's own Python: macOS's /usr/bin/python3 is only a stub until
+  # the Command Line Tools are installed.
+  depends_on "python@3.13"
 
   def install
     system "make", "build"
     # The runtime copies crow, crowcli/ and src/ to servers, and finds the
     # daemon at build/crow-session next to the entry script.
     libexec.install "crow", "crowcli", "src", "build"
-    bin.install_symlink libexec/"crow"
+    (bin/"crow").write <<~SH
+      #!/bin/bash
+      exec "#{Formula["python@3.13"].opt_bin}/python3.13" "#{libexec}/crow" "$@"
+    SH
   end
 
   test do
