@@ -6,6 +6,12 @@ class CrowCli < Formula
   license "MIT"
   head "https://github.com/startedourmission/crow-cli.git", branch: "main"
 
+  bottle do
+    root_url "https://github.com/startedourmission/homebrew-tap/releases/download/crow-cli-0.6.4"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia: "cd53486c8cf9fd37805ef461660830bb59806f9e13ef658816a70166fedd2350"
+    sha256 cellar: :any_skip_relocation, sequoia:       "85d865d1e3bfa21765ae89b4a7b4fb8395fe17d09244c640e13aa5a32a1baa29"
+  end
+
 
 
 
