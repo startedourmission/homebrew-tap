@@ -23,10 +23,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-14, macos-15-intel]
+        os: [macos-15, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Use this checkout as the tap
         run: |
           TAP="$(brew --repository)/Library/Taps/startedourmission/homebrew-tap"
@@ -40,6 +40,9 @@ jobs:
           HOMEBREW_NO_INSTALL_FROM_API: "1"
           HOMEBREW_NO_AUTO_UPDATE: "1"
         run: |
+          # the runner image ships a python.org Python whose files block
+          # brew's own python@3.13 from linking
+          brew install python@3.13 || brew link --overwrite python@3.13
           brew install --build-bottle startedourmission/tap/crow-cli
           brew test startedourmission/tap/crow-cli
           brew bottle --json \
@@ -48,17 +51,17 @@ jobs:
           # brew names the file crow-cli--V.tag…; the download URL has one dash
           for f in crow-cli--*.bottle.tar.gz; do mv "$f" "${f/--/-}"; done
           ls -l crow-cli-*
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: bottle-${{ matrix.os }}
           path: crow-cli-*.bottle.*
 
   publish:
     needs: build
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
         with:
           path: bottles
           merge-multiple: true
