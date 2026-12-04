@@ -81,6 +81,7 @@ jobs:
           mkdir -p "$(dirname "$TAP")"
           rm -rf "$TAP"
           cp -R "$GITHUB_WORKSPACE" "$TAP"
+          brew trust startedourmission/tap || true
           brew bottle --merge --write --no-commit bottles/*.json
           cp "$TAP/Formula/crow-cli.rb" Formula/crow-cli.rb
           git diff
