@@ -6,6 +6,12 @@ class CrowCli < Formula
   license "MIT"
   head "https://github.com/startedourmission/crow-cli.git", branch: "main"
 
+  bottle do
+    root_url "https://github.com/startedourmission/homebrew-tap/releases/download/crow-cli-0.6.9"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia: "fbb14e478295d8897bfb027074be3370c8dd59549ebde9d4cb86b8cdef4c3ee1"
+    sha256 cellar: :any_skip_relocation, sequoia:       "8b012d02db50adee51668d1bbdeb3241484de7a952c88efbfe8e6241a4bdea91"
+  end
+
   # Homebrew's own Python: macOS's /usr/bin/python3 is only a stub until
   # the Command Line Tools are installed.
   depends_on "python@3.13"
