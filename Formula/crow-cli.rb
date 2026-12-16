@@ -1,16 +1,10 @@
 class CrowCli < Formula
   desc "Reverse agents and persistent tmux-like terminal sessions"
   homepage "https://github.com/startedourmission/crow-cli"
-  url "https://github.com/startedourmission/crow-cli/archive/refs/tags/v0.6.10.tar.gz"
-  sha256 "907bbc204c282d032bcb56b4b6657c85633ccfd00b49c2b79af97ae8b5deaaab"
+  url "https://github.com/startedourmission/crow-cli/archive/refs/tags/v0.6.11.tar.gz"
+  sha256 "8d50f122168d77a3351b6cd2b19764af5215ba19c83ec88b7280336ee12ec6a5"
   license "MIT"
   head "https://github.com/startedourmission/crow-cli.git", branch: "main"
-
-  bottle do
-    root_url "https://github.com/startedourmission/homebrew-tap/releases/download/crow-cli-0.6.10"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "7323502b3bef8ea7bee7797759d46b44ca5876a1e34fe66e838d957c95258d74"
-    sha256 cellar: :any_skip_relocation, sequoia:       "e1b42edd6ea084e1acd66b089c296dece1903976becec5d646a9f6cd9ae8fd7a"
-  end
 
   # Homebrew's own Python: macOS's /usr/bin/python3 is only a stub until
   # the Command Line Tools are installed.
