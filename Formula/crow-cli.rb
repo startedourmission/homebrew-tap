@@ -1,8 +1,8 @@
 class CrowCli < Formula
   desc "Reverse agents and persistent tmux-like terminal sessions"
   homepage "https://github.com/startedourmission/crow-cli"
-  url "https://github.com/startedourmission/crow-cli/archive/refs/tags/v0.6.11.tar.gz"
-  sha256 "8d50f122168d77a3351b6cd2b19764af5215ba19c83ec88b7280336ee12ec6a5"
+  url "https://github.com/startedourmission/crow-cli/archive/refs/tags/v0.6.12.tar.gz"
+  sha256 "6cd2b3948c5cdfb4870ca01e1a56694eb43a141532cef4e6412af8a21ad1a80c"
   license "MIT"
   head "https://github.com/startedourmission/crow-cli.git", branch: "main"
 
